@@ -1,2 +1,43 @@
-# Card-Fraud-Detector
-Card Fraud
+# Credit Card Fraud Detector
+
+Train a fraud model in Jupyter and demonstrate it in Streamlit. The demo comes with a trained model and two synthetic transactions, so you can run it without downloading the dataset.
+
+## Run the demo locally
+
+Run these commands from the project folder with Python 3.13.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open [localhost on port 8501](http://localhost:8501).
+
+1. In **Examples**, switch from **Routine purchase** to **Unusual component pattern**. Show how the transaction with the higher score crosses the review cutoff.
+2. In **Batch CSV**, download the example CSV, upload it, and download the scored results. Your own files need numeric `Time` (elapsed seconds), `Amount`, and all 28 anonymized PCA components `V1`–`V28`. Extra columns such as `Class` are carried through to the output and excluded from scoring. The upload limit is 20 MB.
+3. In **Model performance**, show the precision–recall curve and the confusion matrix for the latest transactions. At the selected cutoff the model caught 49 frauds, missed 25, and raised zero false alerts in this test window.
+
+## Share an online demo
+
+Push the project commits to GitHub. In [Streamlit Community Cloud](https://share.streamlit.io/), select **Create app** and choose repository `sumitadhikari7/Card-Fraud-Detector`, branch `main`, and entrypoint `app.py`. In **Advanced settings**, choose Python **3.13**, then deploy. Share the resulting `streamlit.app` URL on your portfolio or use it for a live presentation. The committed model bundle is enough to run the demo. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+
+## Retrain in Jupyter
+
+1. Download and extract `creditcard.csv` from the Worldline and ULB Credit Card Fraud Detection dataset into the project folder. [Kaggle dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+2. Run `python -m pip install -r requirements.txt jupyter`, then `jupyter notebook`.
+3. Open [model_train.ipynb](model_train.ipynb), select your Python 3.13 kernel, and run all cells. The notebook compares the candidates, displays the test results, and writes `fraud_detection_model.pkl` for the app. [data_cleaning.ipynb](data_cleaning.ipynb) shows the deduplication and data breakdown.
+
+The training pipeline keeps the original fraud prevalence and compares class-weighted and unweighted models. It tests log amount, a zero-amount indicator, and summaries of PCA deviations scaled using training medians and interquartile ranges. It also tests a 24-hour phase derived from elapsed seconds. `Time` is measured from the first transaction in this dataset. Any new data needs that same reference for the selected model.
+
+## Measured results
+
+After removing 1,081 exact duplicates, training used the earliest 60% of rows. The next 20% was used to select the model by average precision and set its review cutoff by fraud-class F1. The latest 20% was held out for evaluation.
+
+| Model | Validation AP | Test AP | Test precision | Test recall | Test F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced logistic regression | 0.727 | 0.791 | 88.7% | 63.5% | 0.740 |
+| Selected XGBoost with engineered features and elapsed phase | 0.786 | 0.800 | 100.0% | 66.2% | 0.797 |
+
+The strongest raw-feature XGBoost candidate scored 0.782 validation AP under the same split. Average precision uses continuous scores. Each model's test precision, recall, and F1 use its own validation-selected cutoff.
+
+The held-out window covers 56,746 transactions and 74 known frauds from a dataset collected over two days in 2013. Scores are uncalibrated and the measured performance applies to this benchmark. The app requires the anonymized components supplied by this dataset.
