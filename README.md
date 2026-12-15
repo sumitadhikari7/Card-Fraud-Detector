@@ -29,6 +29,14 @@ Push the project commits to GitHub. In [Streamlit Community Cloud](https://share
 
 The training pipeline keeps the original fraud prevalence and compares class-weighted and unweighted models. It tests log amount, a zero-amount indicator, and summaries of PCA deviations scaled using training medians and interquartile ranges. It also tests a 24-hour phase derived from elapsed seconds. `Time` is measured from the first transaction in this dataset. Any new data needs that same reference for the selected model.
 
+## Why precision and recall matter
+
+Credit card fraud detection is a binary classification problem. A label of `0` means legitimate and `1` means fraud. Fraud makes up about 0.17% of the deduplicated data, so a model can achieve high accuracy while missing most fraud cases.
+
+- **Recall** is the fraction of actual frauds the model flags. It helps you count the frauds caught and missed.
+- **Precision** is the fraction of flagged transactions that are actually fraud. It tells you how much of the review queue consists of false alarms.
+- **Average precision** summarizes how well the model ranks frauds across review cutoffs. A constant score yields average precision equal to the fraud rate, about 0.13% in this test window.
+
 ## Measured results
 
 After removing 1,081 exact duplicates, training used the earliest 60% of rows. The next 20% was used to select the model by average precision and set its review cutoff by fraud-class F1. The latest 20% was held out for evaluation.
