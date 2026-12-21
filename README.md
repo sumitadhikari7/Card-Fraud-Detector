@@ -71,7 +71,18 @@ The pipeline removes 1,081 exact duplicates, sorts by elapsed time, and keeps tr
 
 The candidates are balanced logistic regression and six XGBoost configurations. XGBoost compares three feature sets with and without a positive-class weight. Each candidate uses the original training rows. The released model is the unweighted XGBoost candidate with engineered features and elapsed phase.
 
-For engineered candidates, feature transformations use training medians and interquartile ranges. They include log amount, a zero-amount indicator, and summaries of PCA deviations. The optional 24-hour phase uses elapsed seconds from the first transaction.
+### Engineered features
+
+Every candidate uses the 28 anonymized PCA components. The raw XGBoost candidates also use the original amount. The engineered variants replace that amount with two features and add three PCA deviation summaries.
+
+| Feature | Calculation |
+| --- | --- |
+| Log amount | `log1p(Amount)` compresses large transaction amounts and handles zero |
+| Zero amount | Binary indicator for `Amount == 0` |
+| PCA deviations | Absolute deviations from the training medians, scaled by the training interquartile ranges and capped at 100. The model receives the maximum, the mean, and the count above 3. |
+| Elapsed phase | Optional sine and cosine of the position within a 24-hour cycle measured from the first transaction |
+
+The fitted transformations travel with the classifier in the exported pipeline and are applied automatically during scoring.
 
 ## Why precision and recall matter
 
