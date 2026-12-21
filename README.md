@@ -91,14 +91,22 @@ Credit card fraud detection is a binary classification problem. A label of `0` m
 - **Recall** is the fraction of actual frauds the model flags. It helps you count the frauds caught and missed.
 - **Precision** is the fraction of flagged transactions that are actually fraud. It tells you how much of the review queue consists of false alarms.
 - **Average precision** summarizes how well the model ranks frauds across review cutoffs. A constant score yields average precision equal to the fraud rate, about 0.13% in this test window.
+- **F1** is the harmonic mean of precision and recall. The trainer chooses the cutoff with the highest validation F1, preferring the higher cutoff when multiple values tie.
 
 ## Measured results
 
 | Model | Validation AP | Test AP | Test precision | Test recall | Test F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Balanced logistic regression | 0.727 | 0.791 | 88.7% | 63.5% | 0.740 |
-| Selected XGBoost with engineered features and elapsed phase | 0.786 | 0.800 | 100.0% | 66.2% | 0.797 |
+| Unweighted XGBoost with engineered features and elapsed phase | 0.786 | 0.800 | 100.0% | 66.2% | 0.797 |
 
 The strongest raw-feature XGBoost candidate scored 0.782 validation AP under the same split. Average precision uses continuous scores. Each model's test precision, recall, and F1 use its own validation-selected cutoff.
 
-The held-out window covers 56,746 transactions and 74 known frauds from a dataset collected over two days in 2013. Scores are uncalibrated and the measured performance applies to this benchmark. The app requires the anonymized components supplied by this dataset.
+The bundled model flags transactions at or above a score of approximately **0.789819**. These are the test counts at each model's own cutoff.
+
+| Model | Fraud flagged | Fraud missed | Legitimate flagged | Legitimate below cutoff |
+| --- | ---: | ---: | ---: | ---: |
+| Balanced logistic regression | 47 | 27 | 6 | 56,666 |
+| Selected XGBoost | 49 | 25 | 0 | 56,672 |
+
+The benchmark covers two days in 2013. Scores are uncalibrated, so interpret them as ranking and review signals. The measured results describe this held-out window, and the app requires the dataset's anonymized feature representation.
