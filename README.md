@@ -25,6 +25,18 @@ Open [localhost on port 8501](http://localhost:8501).
 - In **Batch CSV**, download the example file, upload it, and download the scored results.
 - In **Model performance**, inspect the precision–recall curve, confusion matrix, and validation rankings.
 
+## Score a CSV batch
+
+Start with the example CSV in **Batch CSV**. The uploader accepts UTF-8 files up to 20 MB with a header and at least one transaction. Column names are case-sensitive and may appear in any order.
+
+| Required columns | Expected values |
+| --- | --- |
+| `Time` | Non-negative elapsed seconds measured from the benchmark dataset's starting point |
+| `V1`–`V28` | All 28 numeric PCA components in the same representation as the training data |
+| `Amount` | Non-negative numeric transaction amount |
+
+All model inputs must be finite. The app scores only the required columns and carries extra fields such as transaction IDs and `Class` through to the download. The output uses `Fraud score` for the model score and `Flagged` for whether the score meets the review cutoff. Use distinct names for any input columns you want to preserve alongside those results.
+
 ## Share an online demo
 
 Push the project commits to GitHub. In [Streamlit Community Cloud](https://share.streamlit.io/), select **Create app** and choose repository `sumitadhikari7/Card-Fraud-Detector`, branch `main`, and entrypoint `app.py`. In **Advanced settings**, choose Python **3.13**, then deploy. Share the resulting `streamlit.app` URL on your portfolio or use it for a live presentation. The committed model bundle is enough to run the demo. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
