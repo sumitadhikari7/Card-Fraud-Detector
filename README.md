@@ -110,3 +110,14 @@ The bundled model flags transactions at or above a score of approximately **0.78
 | Selected XGBoost | 49 | 25 | 0 | 56,672 |
 
 The benchmark covers two days in 2013. Scores are uncalibrated, so interpret them as ranking and review signals. The measured results describe this held-out window, and the app requires the dataset's anonymized feature representation.
+
+## Repository layout
+
+| File | Purpose |
+| --- | --- |
+| [app.py](app.py) | Streamlit examples, batch scoring, and performance views |
+| [fraud_model.py](fraud_model.py) | Shared input validation, feature engineering, and inference |
+| [train.py](train.py) | Dataset preparation, candidate training, evaluation, and export |
+| [data_cleaning.ipynb](data_cleaning.ipynb) | Inspect duplicates, amount patterns, and the chronological windows |
+| [model_train.ipynb](model_train.ipynb) | Train the candidates and inspect the held-out results in Jupyter |
+| [fraud_detection_model.pkl](fraud_detection_model.pkl) | Fitted model bundle used by the demo |
