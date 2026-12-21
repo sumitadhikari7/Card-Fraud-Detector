@@ -59,7 +59,19 @@ python train.py --data creditcard.csv --jobs 4
 
 Both training entry points use the same implementation and write the fitted pipeline, review cutoff, and evaluation report to `fraud_detection_model.pkl`. Use `--output path/to/model.pkl` with the command-line trainer to save a separate artifact.
 
-The training pipeline keeps the original fraud prevalence and compares class-weighted and unweighted models. It tests log amount, a zero-amount indicator, and summaries of PCA deviations scaled using training medians and interquartile ranges. It also tests a 24-hour phase derived from elapsed seconds. `Time` is measured from the first transaction in this dataset. Any new data needs that same reference for the selected model.
+## Training and validation
+
+The pipeline removes 1,081 exact duplicates, sorts by elapsed time, and keeps transactions with equal timestamps in the same split. The approximate 60/20/20 split lets the holdout measure performance on later transactions.
+
+| Window | Transactions | Known frauds | Used for |
+| --- | ---: | ---: | --- |
+| Train | 170,235 | 342 | Fit feature transformations and classifiers |
+| Validation | 56,745 | 57 | Select the model by average precision and set its cutoff by fraud-class F1 |
+| Test | 56,746 | 74 | Measure performance on the latest transactions |
+
+The candidates are balanced logistic regression and six XGBoost configurations. XGBoost compares three feature sets with and without a positive-class weight. Each candidate uses the original training rows. The released model is the unweighted XGBoost candidate with engineered features and elapsed phase.
+
+For engineered candidates, feature transformations use training medians and interquartile ranges. They include log amount, a zero-amount indicator, and summaries of PCA deviations. The optional 24-hour phase uses elapsed seconds from the first transaction.
 
 ## Why precision and recall matter
 
@@ -70,8 +82,6 @@ Credit card fraud detection is a binary classification problem. A label of `0` m
 - **Average precision** summarizes how well the model ranks frauds across review cutoffs. A constant score yields average precision equal to the fraud rate, about 0.13% in this test window.
 
 ## Measured results
-
-After removing 1,081 exact duplicates, training used the earliest 60% of rows. The next 20% was used to select the model by average precision and set its review cutoff by fraud-class F1. The latest 20% was held out for evaluation.
 
 | Model | Validation AP | Test AP | Test precision | Test recall | Test F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
