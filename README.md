@@ -6,18 +6,24 @@ The model scored **0.800 average precision** on the latest 56,746 transactions i
 
 ## Run the demo locally
 
-Run these commands from the project folder with Python 3.13.
+Clone the repository and create an isolated environment with Python 3.13.
 
 ```bash
+git clone https://github.com/sumitadhikari7/Card-Fraud-Detector.git
+cd Card-Fraud-Detector
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
+In Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
+
 Open [localhost on port 8501](http://localhost:8501).
 
-1. In **Examples**, switch from **Routine purchase** to **Unusual component pattern**. Show how the transaction with the higher score crosses the review cutoff.
-2. In **Batch CSV**, download the example CSV, upload it, and download the scored results. Your own files need numeric `Time` (elapsed seconds), `Amount`, and all 28 anonymized PCA components `V1`–`V28`. Extra columns such as `Class` are carried through to the output and excluded from scoring. The upload limit is 20 MB.
-3. In **Model performance**, show the precision–recall curve and the confusion matrix for the latest transactions. At the selected cutoff the model caught 49 frauds, missed 25, and raised zero false alerts in this test window.
+- In **Examples**, switch between **Routine purchase** and **Unusual component pattern** to see a score below the cutoff and a score flagged for review.
+- In **Batch CSV**, download the example file, upload it, and download the scored results.
+- In **Model performance**, inspect the precision–recall curve, confusion matrix, and validation rankings.
 
 ## Share an online demo
 
