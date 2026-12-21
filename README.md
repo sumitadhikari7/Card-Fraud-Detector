@@ -41,11 +41,23 @@ All model inputs must be finite. The app scores only the required columns and ca
 
 Push the project commits to GitHub. In [Streamlit Community Cloud](https://share.streamlit.io/), select **Create app** and choose repository `sumitadhikari7/Card-Fraud-Detector`, branch `main`, and entrypoint `app.py`. In **Advanced settings**, choose Python **3.13**, then deploy. Share the resulting `streamlit.app` URL on your portfolio or use it for a live presentation. The committed model bundle is enough to run the demo. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
-## Retrain in Jupyter
+## Retrain the model
+
+### Jupyter
 
 1. Download and extract `creditcard.csv` from the Worldline and ULB Credit Card Fraud Detection dataset into the project folder. [Kaggle dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
 2. Run `python -m pip install -r requirements.txt jupyter`, then `jupyter notebook`.
 3. Open [model_train.ipynb](model_train.ipynb), select your Python 3.13 kernel, and run all cells. The notebook compares the candidates, displays the test results, and writes `fraud_detection_model.pkl` for the app. [data_cleaning.ipynb](data_cleaning.ipynb) shows the deduplication and data breakdown.
+
+### Command line
+
+With the project dependencies installed and `creditcard.csv` in the project folder, run the trainer.
+
+```bash
+python train.py --data creditcard.csv --jobs 4
+```
+
+Both training entry points use the same implementation and write the fitted pipeline, review cutoff, and evaluation report to `fraud_detection_model.pkl`. Use `--output path/to/model.pkl` with the command-line trainer to save a separate artifact.
 
 The training pipeline keeps the original fraud prevalence and compares class-weighted and unweighted models. It tests log amount, a zero-amount indicator, and summaries of PCA deviations scaled using training medians and interquartile ranges. It also tests a 24-hour phase derived from elapsed seconds. `Time` is measured from the first transaction in this dataset. Any new data needs that same reference for the selected model.
 
