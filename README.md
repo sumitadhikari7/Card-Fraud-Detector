@@ -1,6 +1,8 @@
 # Credit Card Fraud Detector
 
-Train a fraud model in Jupyter and demonstrate it in Streamlit. The demo comes with a trained model and two synthetic transactions, so you can run it without downloading the dataset.
+Train a credit card fraud classifier in Jupyter and explore its predictions in Streamlit. The demo ships with an XGBoost model and two synthetic transactions, so it runs without the training dataset.
+
+The model scored **0.800 average precision** on the latest 56,746 transactions in the benchmark. At the validation-selected review cutoff it flagged **49 of 74** known frauds, with **zero false alerts** in that test window. See the [held-out results](#measured-results) for counts and the logistic regression baseline.
 
 ## Run the demo locally
 
